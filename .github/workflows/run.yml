@@ -11,6 +11,8 @@ jobs:
   screen:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -47,6 +49,4 @@ jobs:
         run: python main.py --backfill
 
       - name: 运行选股并推送飞书（日常模式）
-        env:
-          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
         run: python main.py
