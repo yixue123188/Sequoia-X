@@ -1,0 +1,33 @@
+name: Sequoia-X 每日选股
+
+on:
+  # 允许在 Actions 页手动点 "Run workflow" 触发
+  workflow_dispatch:
+  # 定时：工作日 20:30 北京时间 = UTC 12:30
+  # GitHub cron 用 UTC；周一到周五
+  schedule:
+    - cron: '30 12 * * 1-5'
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      - name: 运行选股并推送飞书（日常模式）
+        env:
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+        run: python main.py
